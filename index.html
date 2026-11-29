@@ -7,7 +7,7 @@
 <style>
   @font-face{
     font-family:"SgsLishu";
-    src:url("assets/font/lishu.ttf") format("truetype");
+    src:url("assets/font/lishu.woff2");
     font-display:swap;
   }
   :root{
@@ -506,6 +506,13 @@ const packInfo = new Map(PACK_INFO.map(p => [p.n, p]));
 /* ---------- 资源位置：直接引用游戏本体，不复制文件 ---------- */
 const IMG_BASE = 'assets/img/';
 const AUD_BASE = 'assets/audio/';
+// 缩略图目录；桌面版走本地原图，因此注入 null
+const THUMB_BASE = 'assets/thumb/';
+function artURL(d, full){
+  if (!d.im) return '';
+  const f = encodeURIComponent(d.id);
+  return (full || !THUMB_BASE) ? `${IMG_BASE}${f}.${d.im}` : `${THUMB_BASE}${f}.webp`;
+}
 
 /* ---------- 常量 ---------- */
 const FCOL = { '魏':'var(--f-wee)','蜀':'var(--f-shu)','吴':'var(--f-wu)','群':'var(--f-qun)',
@@ -662,10 +669,10 @@ function sortList(list, sort){
 }
 
 /* ---------- 小组件 ---------- */
-function artHTML(d, cls){
+function artHTML(d, cls, full){
   const fc = FCOL[d.g] || 'var(--line2)';
   if (!d.im) return `<span class="${cls} art ph" style="--fc:${fc}" title="${esc(d.n)}">${esc(d.n)}</span>`;
-  return `<span class="${cls} art" style="--fc:${fc}"><img src="${IMG_BASE}${encodeURIComponent(d.id)}.${d.im}"
+  return `<span class="${cls} art" style="--fc:${fc}"><img src="${artURL(d, full)}"
     alt="${esc(d.n)}" loading="lazy" decoding="async"></span>`;
 }
 function hpHTML(hp){
@@ -910,7 +917,7 @@ function renderDraw(st){
       style="--fc:${fc};--d:${i}">
       <div class="dart ${d.im ? '' : 'ph'}" ${d.im ? '' : `style="--fc:${fc}"`}>
         ${role === 'zh' && d.z ? '<span class="dzhu">主公将</span>' : ''}
-        ${d.im ? `<img src="${IMG_BASE}${encodeURIComponent(d.id)}.${d.im}" alt="${esc(d.n)}" loading="lazy" decoding="async">` : esc(d.n)}
+        ${d.im ? `<img src="${artURL(d)}" alt="${esc(d.n)}" loading="lazy" decoding="async">` : esc(d.n)}
       </div>
       <div class="dinfo">
         <div class="dname2">${esc(d.n)}</div>
@@ -1020,7 +1027,7 @@ function renderDetail(st){
   $('main').innerHTML = `<article class="paper">
     <div class="dtop">
       <div class="dport">
-        ${d.im ? `<span data-zoom="${IMG_BASE}${encodeURIComponent(d.id)}.${d.im}" style="cursor:zoom-in">${artHTML(d, '')}</span>` : artHTML(d, '')}
+        ${d.im ? `<span data-zoom="${IMG_BASE}${encodeURIComponent(d.id)}.${d.im}" style="cursor:zoom-in">${artHTML(d, '', true)}</span>` : artHTML(d, '')}
       </div>
       <div>
         <div class="dhead">
